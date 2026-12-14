@@ -11,6 +11,17 @@ async function runSeeds() {
       console.log('Conexión con PostgreSQL establecida correctamente.');
     }
 
+    // Si la base de datos es nueva y está vacía (por ejemplo en Render/Docker/K8s),
+    // inicializamos el esquema de tablas exacto a partir de las entidades TypeORM.
+    const tableCheck = await AppDataSource.query(
+      `SELECT to_regclass('public.usuario') AS usuario_table`,
+    );
+    if (!tableCheck[0]?.usuario_table) {
+      console.log('Base de datos vacía detectada: creando tablas iniciales desde entidades...');
+      await AppDataSource.synchronize();
+      console.log('Tablas iniciales creadas correctamente.');
+    }
+
     // 1. Roles del sistema
     await seedRoles(AppDataSource);
 

@@ -7,9 +7,7 @@ import { Header } from '@/components/Header';
 import { Sidebar } from '@/components/Sidebar';
 import { AuthGuard } from '@/components/AuthGuard';
 import {
-  checkBackendHealth,
   fetchCategoriesWithProducts,
-  HealthResponse,
   CategoriaDTO,
   formatBolivianos,
   fetchInventoryAvailability,
@@ -37,7 +35,6 @@ import {
 } from 'lucide-react';
 
 export default function CatalogoPage() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
   const [categories, setCategories] = useState<CategoriaDTO[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('todas');
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,9 +55,6 @@ export default function CatalogoPage() {
     let isMounted = true;
     const canManage = getUserRole() === 'ADMINISTRADOR';
     setAdmin(canManage);
-    checkBackendHealth().then((data) => {
-      if (isMounted) setHealth(data);
-    });
 
     fetchCategoriesWithProducts().then((catData) => {
       if (isMounted) {
@@ -107,8 +101,6 @@ export default function CatalogoPage() {
     finally { setBusy(false); }
   }
 
-  const isBackendOk = health?.status === 'ok';
-
   const allProducts = categories.flatMap((cat) =>
     (cat.productos || []).map((p) => ({
       ...p,
@@ -132,7 +124,6 @@ export default function CatalogoPage() {
     <AuthGuard>
       <div className="app-shell min-h-screen flex flex-col bg-[#FFF1DF] text-[#4B2118] font-sans selection:bg-[#E21B19] selection:text-[#C91019]">
         <Header
-          backendConnected={isBackendOk}
           mobileMenuOpen={mobileMenuOpen}
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
         />

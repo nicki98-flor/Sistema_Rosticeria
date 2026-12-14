@@ -25,8 +25,14 @@ async function bootstrap() {
 
   // Configuración de CORS para comunicación segura con el frontend
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+  const configuredOrigins = frontendUrl
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   app.enableCors({
-    origin: [frontendUrl, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+    origin: Array.from(
+      new Set([...configuredOrigins, 'http://localhost:3000', 'http://127.0.0.1:3000']),
+    ),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'x-idempotency-key'],
@@ -47,7 +53,7 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   const port = process.env.PORT || 3001;
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   logger.log(`=======================================================`);
   logger.log(`🍗 Servidor Broaster Express API corriendo en: http://localhost:${port}`);

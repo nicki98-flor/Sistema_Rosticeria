@@ -26,13 +26,23 @@ import { DetalleRecepcionCompra } from '../modules/inventario/detalle_recepcion_
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config(); // Fallback si existe .env en backend
 
+const databaseUrl = process.env.DATABASE_URL?.trim();
+const useSsl =
+  process.env.DB_SSL === 'true' ||
+  (Boolean(databaseUrl) && process.env.DB_SSL !== 'false');
+
 export const dataSourceOptions: DataSourceOptions = {
   type: 'postgres',
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432', 10),
-  username: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'postgres',
-  database: process.env.DB_NAME || 'rosticeria_db',
+  ...(databaseUrl
+    ? { url: databaseUrl }
+    : {
+        host: process.env.DB_HOST || 'localhost',
+        port: parseInt(process.env.DB_PORT || '5432', 10),
+        username: process.env.DB_USER || 'postgres',
+        password: process.env.DB_PASSWORD || 'postgres',
+        database: process.env.DB_NAME || 'rosticeria_db',
+      }),
+  ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   synchronize: false, // OBLIGATORIO: siempre en false según requerimientos
   logging: process.env.NODE_ENV === 'development',
   entities: [
