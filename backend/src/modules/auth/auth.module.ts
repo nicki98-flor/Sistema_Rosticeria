@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { Usuario } from '../usuario/usuario.entity';
@@ -13,10 +14,14 @@ import { LogAccesoModule } from '../log_acceso/log_acceso.module';
     LogAccesoModule,
     JwtModule.registerAsync({
       global: true,
-      useFactory: () => {
-        const secret = process.env.JWT_SECRET;
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const rawSecret = configService.get<string>('JWT_SECRET') ?? process.env.JWT_SECRET;
+        const secret = rawSecret?.trim();
         if (!secret || secret.length < 32) {
-          throw new Error('JWT_SECRET debe configurarse con al menos 32 caracteres.');
+          throw new Error(
+            `JWT_SECRET debe configurarse con al menos 32 caracteres (presente=${Boolean(secret)}, longitud=${secret?.length ?? 0}).`,
+          );
         }
         return { secret, signOptions: { expiresIn: '8h' } };
       },

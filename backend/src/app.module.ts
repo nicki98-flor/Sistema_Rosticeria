@@ -29,6 +29,7 @@ import { Usuario } from './modules/usuario/usuario.entity';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [
+        '/etc/secrets/.env',
         path.resolve(process.cwd(), '../.env'),
         path.resolve(process.cwd(), '.env'),
       ],
