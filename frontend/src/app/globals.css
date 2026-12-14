@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FFF1DF;
+  --foreground: #4B2118;
+  --brand-chocolate: #632015;
+  --brand-red: #C91019;
+  --brand-red-bright: #E21B19;
+  --brand-orange: #F36A13;
+  --brand-gold: #FFBE25;
+  --brand-gold-deep: #FF9416;
+  --brand-cream: #FFF1DF;
+  --brand-surface: #FFF8EF;
+  --brand-surface-warm: #FFE5AE;
+  --brand-surface-orange: #FFD18A;
+  --brand-text: #4B2118;
+  --brand-muted: #785044;
+  --brand-border: #EFC9A5;
+  --brand-success: #16834B;
+  --brand-success-soft: #E4F8E9;
+  --brand-warning: #FF9416;
+  --rojo-corp: var(--brand-red);
+  --rojo-oscuro: var(--brand-chocolate);
+  --amarillo-oro: var(--brand-gold-deep);
+  --crema-fondo: var(--brand-cream);
+  --fondo-secundario: var(--brand-surface-warm);
+  --blanco: #FFFFFF;
+  --gris-carbon: var(--brand-text);
+  --beige-claro: var(--brand-border);
+}
+
+@theme inline {
+  --color-rojo-corp: #C91019;
+  --color-rojo-oscuro: #632015;
+  --color-amarillo-oro: #FF9416;
+  --color-crema-fondo: #FFF1DF;
+  --color-blanco: #FFFFFF;
+  --color-gris-carbon: #4B2118;
+  --color-beige-claro: #EFC9A5;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; }
+body {
+  min-width: 320px;
+  background:
+    radial-gradient(ellipse at 96% 100%, rgb(255 190 37 / 15%), transparent 30rem),
+    linear-gradient(145deg, #FFF8EF 0%, #FFF1DF 58%, #FFF4E6 100%);
+  color: var(--brand-text);
+  font-family: Inter, Nunito Sans, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 76px;
+  background: linear-gradient(166deg, transparent 0 42%, rgb(255 148 22 / 16%) 43% 69%, rgb(243 106 19 / 10%) 70%);
+}
+
+.app-shell, .auth-shell {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent !important;
+  background-image: linear-gradient(145deg, #FFF8EF 0%, #FFF1DF 58%, #FFF4E6 100%);
+}
+
+.app-shell::after, .auth-shell::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: 76px;
+  background: linear-gradient(166deg, transparent 0 42%, rgb(255 148 22 / 14%) 43% 69%, rgb(243 106 19 / 9%) 70%);
+}
+
+main, section, article, form, header, footer { min-width: 0; }
+img, video, canvas, input, select, textarea, button { max-width: 100%; }
+
+main article {
+  border-color: var(--brand-border);
+  border-radius: 1.15rem;
+  box-shadow: 0 5px 18px rgb(99 32 21 / 7%);
+}
+
+table { border-collapse: separate; border-spacing: 0; }
+thead { color: var(--brand-muted); }
+tbody tr { border-color: var(--brand-border); }
+tbody tr:hover { background-color: rgb(255 209 138 / 18%); }
+
+button:not(:disabled):hover { filter: saturate(1.04); }
+button:disabled { cursor: not-allowed; }
+h1, h2, h3 { font-family: Inter, "Nunito Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.015em; }
+button, a, input, select, textarea { transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out; }
+:where(button, a, input, select, textarea):focus-visible { outline: 3px solid rgb(201 16 25 / 38%); outline-offset: 2px; }
+:where(input, select, textarea) { border-color: var(--brand-border); color: var(--brand-text); }
+::selection { background: var(--brand-surface-warm); color: var(--brand-chocolate); }
+
+@media (max-width: 639px) {
+  table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body::after { display: none !important; }
+  body * { visibility: hidden; }
+  .thermal-ticket-container, .thermal-ticket-container * { visibility: visible; }
+  .thermal-ticket-container {
+    position: fixed !important; left: 0 !important; top: 0 !important;
+    width: 80mm !important; max-width: 80mm !important; margin: 0 !important;
+    padding: 3mm 2mm !important; background: #ffffff !important; color: #000000 !important;
+    border: none !important; box-shadow: none !important; z-index: 99999 !important;
+    font-family: "Courier New", Courier, monospace !important;
+  }
+  header, aside, nav, button, .no-print, .no-print * { display: none !important; visibility: hidden !important; }
+}
