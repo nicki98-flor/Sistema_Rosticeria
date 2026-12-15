@@ -83,14 +83,12 @@ npm run dev            # Inicia la aplicación en http://localhost:3000
 
 - **Acceso Web:** [http://localhost:3000](http://localhost:3000)
 
-### Cloudflare Turnstile (CAPTCHA del login)
+### CAPTCHA local del login
 
-Los archivos locales `.env` y `frontend/.env.local` ya usan las claves de prueba oficiales, que solo deben usarse en desarrollo. Para crear claves propias:
+El inicio de sesión usa un **CAPTCHA generado y validado localmente** por el backend NestJS. No requiere Cloudflare, reCAPTCHA, hCaptcha ni ningún servicio externo, por lo que funciona incluso sin conexión a Internet.
 
-1. Inicia sesión en Cloudflare, abre **Turnstile** y crea un widget para el login. Agrega `localhost` como hostname de desarrollo y el dominio público cuando despliegues el sitio.
-2. Copia la **Site Key** en `frontend/.env.local` como `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
-3. Copia la **Secret Key** en el `.env` de la raíz como `TURNSTILE_SECRET_KEY`. No la pongas en `frontend/` ni la publiques.
-4. Opcionalmente define `TURNSTILE_EXPECTED_HOSTNAME` con el hostname de producción para que el backend lo compruebe.
-5. Reinicia NestJS y Next.js para que carguen las variables nuevas.
+1. El frontend solicita un reto a `GET /api/v1/auth/captcha`.
+2. El backend crea una imagen SVG con un código de 5 caracteres y guarda la respuesta en memoria durante 5 minutos.
+3. Al iniciar sesión, el backend valida `captcha_id` + `captcha_respuesta`. Cada reto es de un solo uso y se invalida aunque la respuesta sea incorrecta.
 
-La Site Key es pública y la Secret Key es privada. Nunca uses las claves de prueba en producción.
+> **Nota:** los retos viven en la memoria del proceso. Si despliegas varias instancias del backend, usa sesiones fijas (sticky sessions) o mueve el almacenamiento a Redis. No se necesitan variables de entorno nuevas: `CAPTCHA_ENABLED=true` es informativa y las claves `TURNSTILE_*` ya no se usan.

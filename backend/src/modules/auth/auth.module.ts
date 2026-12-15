@@ -6,6 +6,7 @@ import { Usuario } from '../usuario/usuario.entity';
 import { Rol } from '../rol/rol.entity';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
+import { CaptchaService } from './captcha.service';
 import { LogAccesoModule } from '../log_acceso/log_acceso.module';
 
 @Module({
@@ -28,7 +29,7 @@ import { LogAccesoModule } from '../log_acceso/log_acceso.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, CaptchaService],
   exports: [AuthService],
 })
 export class AuthModule {}

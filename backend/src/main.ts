@@ -53,7 +53,7 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   const port = process.env.PORT || 3001;
-  await app.listen(port, '0.0.0.0');
+  await app.listen(port);
 
   logger.log(`=======================================================`);
   logger.log(`🍗 Servidor Broaster Express API corriendo en: http://localhost:${port}`);

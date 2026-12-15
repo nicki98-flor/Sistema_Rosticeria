@@ -10,6 +10,7 @@ import {
 import type { Request } from 'express';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
+import { CaptchaService } from './captcha.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
 import { CreateUserDto } from '../usuario/dto/create-user.dto';
@@ -19,7 +20,10 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @ApiTags('Seguridad, Autenticación y Usuarios')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly captchaService: CaptchaService,
+  ) {}
 
   private extractAccessDetails(request: Request) {
     const forwarded = request.headers['x-forwarded-for'];
@@ -34,13 +38,20 @@ export class AuthController {
     return { ip, navegador };
   }
 
+  @Get('captcha')
+  @Public()
+  @ApiOperation({ summary: 'Obtener un reto CAPTCHA local (imagen + identificador)' })
+  @ApiResponse({ status: 200, description: 'Reto CAPTCHA generado localmente por el backend' })
+  getCaptcha() {
+    return this.captchaService.createChallenge();
+  }
+
   @Post('login')
   @Public()
   @ApiOperation({ summary: 'Iniciar sesión y obtener token JWT' })
   @ApiResponse({ status: 200, description: 'Sesión iniciada con éxito' })
   @ApiResponse({ status: 401, description: 'Credenciales inválidas o cuenta bloqueada' })
-  @ApiResponse({ status: 400, description: 'Token Turnstile inválido o vencido' })
-  @ApiResponse({ status: 503, description: 'No se pudo verificar el CAPTCHA con Cloudflare' })
+  @ApiResponse({ status: 400, description: 'CAPTCHA local incorrecto o vencido' })
   async login(@Body() dto: LoginDto, @Req() request: Request) {
     return this.authService.login(dto, this.extractAccessDetails(request));
   }

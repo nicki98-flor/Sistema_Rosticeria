@@ -95,9 +95,10 @@ Sistema_Rosticeria/
   - Generación de token criptográfico aleatorio de un solo uso con expiración de 15 minutos.
   - En la base de datos se almacena únicamente el hash SHA-256 del token, nunca el token en claro.
 - **CAPTCHA en el inicio de sesión:**
-  - El frontend muestra Cloudflare Turnstile mediante la Site Key pública.
-  - NestJS valida cada token en `https://challenges.cloudflare.com/turnstile/v0/siteverify` usando `TURNSTILE_SECRET_KEY`, que se mantiene solo en el entorno del backend. En producción se puede exigir el hostname con `TURNSTILE_EXPECTED_HOSTNAME`.
-  - La autenticación falla de forma cerrada si Cloudflare no valida el token o el servicio no está disponible.
+  - El backend genera un CAPTCHA local (imagen SVG + código de 5 caracteres) en `GET /api/v1/auth/captcha` y mantiene la respuesta en memoria durante 5 minutos.
+  - El frontend muestra la imagen y envía `captcha_id` y `captcha_respuesta` junto con las credenciales.
+  - Cada reto es de un solo uso: se invalida al validarlo, acierte o no, y también al vencer. La autenticación falla de forma cerrada si el reto no existe o expiró.
+  - No se usa Cloudflare ni ningún proveedor externo; no requiere claves ni conexión a Internet.
 
 ### 4.2. Autorización Basada en Roles (RBAC)
 - **Roles Iniciales:**

@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: broaster-initialize
+  namespace: broaster
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: initialize
+          image: broaster-backend:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: broaster-config
+            - secretRef:
+                name: broaster-secrets
+          command: ["sh", "-c", "node dist/database/seeds/run-seeds.js && node node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js"]

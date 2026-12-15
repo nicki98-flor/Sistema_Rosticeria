@@ -217,8 +217,11 @@ export interface CreateSaleResponse {
   };
 }
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
+)
+  .trim()
+  .replace(/\/+$/, '');
 
 async function parseApiJson<T>(response: Response, context: string): Promise<T> {
   const body = await response.text();
@@ -226,6 +229,11 @@ async function parseApiJson<T>(response: Response, context: string): Promise<T> 
   try {
     return JSON.parse(body) as T;
   } catch {
+    if (response.status === 404) {
+      throw new Error(
+        `${context}: ruta no encontrada (HTTP 404) en ${API_BASE_URL}. Verifica que el backend actualizado esté corriendo en esa URL.`,
+      );
+    }
     throw new Error(`${context}: la API devolvió una respuesta no válida (HTTP ${response.status}).`);
   }
 }
@@ -294,9 +302,46 @@ export async function fetchCategoriesWithProducts(): Promise<CategoriaDTO[]> {
 }
 
 /**
- * Autenticación de usuario con token de Cloudflare Turnstile verificado por el backend.
+ * Reto CAPTCHA generado y validado localmente por el backend NestJS.
  */
-export async function loginUser(correo: string, password: string, turnstile_token: string): Promise<LoginResponse> {
+export interface CaptchaChallengeResponse {
+  id: string;
+  imagen: string;
+  expira_en: number;
+}
+
+/**
+ * Solicita un reto CAPTCHA local (sin Cloudflare ni servicios externos).
+ */
+export async function fetchCaptchaChallenge(): Promise<CaptchaChallengeResponse> {
+  const response = await apiFetch(`${API_BASE_URL}/api/v1/auth/captcha`, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+  });
+
+  const data = await parseApiJson<CaptchaChallengeResponse & { message?: string | string[] }>(
+    response,
+    'Verificación de seguridad',
+  );
+  if (!response.ok) {
+    throw new Error(
+      Array.isArray(data.message)
+        ? data.message.join('. ')
+        : data.message || 'No se pudo cargar la verificación de seguridad.',
+    );
+  }
+  return data;
+}
+
+/**
+ * Autenticación de usuario con CAPTCHA local validado por el backend.
+ */
+export async function loginUser(
+  correo: string,
+  password: string,
+  captcha_id: string,
+  captcha_respuesta: string,
+): Promise<LoginResponse> {
   const url = `${API_BASE_URL}/api/v1/auth/login`;
   const response = await apiFetch(url, {
     method: 'POST',
@@ -304,7 +349,7 @@ export async function loginUser(correo: string, password: string, turnstile_toke
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify({ correo, password, turnstile_token }),
+    body: JSON.stringify({ correo, password, captcha_id, captcha_respuesta }),
   });
 
   const data = await response.json();

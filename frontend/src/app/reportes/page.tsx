@@ -39,6 +39,26 @@ export default function ReportesPage() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const [error, setError] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Rangos rápidos calculados tras el montaje para no evaluar la fecha durante el prerender.
+  const [presets, setPresets] = useState({
+    today: '',
+    sevenDaysAgo: '',
+    thirtyDaysAgo: '',
+    monthStart: '',
+  });
+
+  useEffect(() => {
+    const now = new Date();
+    const today = formatLaPazDate(now);
+    void Promise.resolve().then(() => {
+      setPresets({
+        today,
+        sevenDaysAgo: shiftLaPazDate(now, -6),
+        thirtyDaysAgo: shiftLaPazDate(now, -29),
+        monthStart: `${today.slice(0, 8)}01`,
+      });
+    });
+  }, []);
 
   async function load() {
     setBusy(true);
@@ -110,11 +130,6 @@ export default function ReportesPage() {
   };
 
   const metrics = useMemo(() => (report ? computeReportMetrics(report) : null), [report]);
-
-  const todayStr = formatLaPazDate(new Date());
-  const sevenDaysAgo = shiftLaPazDate(new Date(), -6);
-  const thirtyDaysAgo = shiftLaPazDate(new Date(), -29);
-  const monthStart = `${todayStr.slice(0, 8)}01`;
 
   const exportCsv = () => {
     if (!report || !metrics) return;
@@ -262,21 +277,21 @@ export default function ReportesPage() {
                   Rango rápido:
                 </span>
                 {[
-                  { id: 'today' as const, label: 'Hoy', active: desde === todayStr && hasta === todayStr },
+                  { id: 'today' as const, label: 'Hoy', active: desde === presets.today && hasta === presets.today },
                   {
                     id: '7d' as const,
                     label: '7 días',
-                    active: desde === sevenDaysAgo && hasta === todayStr,
+                    active: desde === presets.sevenDaysAgo && hasta === presets.today,
                   },
                   {
                     id: '30d' as const,
                     label: '30 días',
-                    active: desde === thirtyDaysAgo && hasta === todayStr,
+                    active: desde === presets.thirtyDaysAgo && hasta === presets.today,
                   },
                   {
                     id: 'month' as const,
                     label: 'Este mes',
-                    active: desde === monthStart && hasta === todayStr,
+                    active: desde === presets.monthStart && hasta === presets.today,
                   },
                 ].map((preset) => (
                   <button

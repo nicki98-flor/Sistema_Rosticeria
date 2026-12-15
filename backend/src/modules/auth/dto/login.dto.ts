@@ -12,9 +12,15 @@ export class LoginDto {
   @MinLength(6, { message: 'La contraseña debe tener al menos 6 caracteres' })
   password: string;
 
-  @ApiProperty({ description: 'Token devuelto por el widget Cloudflare Turnstile' })
+  @ApiProperty({ description: 'Identificador del reto CAPTCHA generado por el backend local' })
   @IsString()
   @IsNotEmpty({ message: 'Completa la verificación de seguridad.' })
-  @MaxLength(2048)
-  turnstile_token: string;
+  @MaxLength(64)
+  captcha_id: string;
+
+  @ApiProperty({ description: 'Texto que el usuario lee en la imagen CAPTCHA local' })
+  @IsString()
+  @IsNotEmpty({ message: 'Escribe el código de verificación de seguridad.' })
+  @MaxLength(16)
+  captcha_respuesta: string;
 }

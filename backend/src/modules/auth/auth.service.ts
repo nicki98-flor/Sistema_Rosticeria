@@ -3,7 +3,6 @@ import {
   UnauthorizedException,
   BadRequestException,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -15,6 +14,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
 import { CreateUserDto } from '../usuario/dto/create-user.dto';
 import { LogAccesoService } from '../log_acceso/log_acceso.service';
+import { CaptchaService } from './captcha.service';
 import {
   evaluatePasswordStrength,
   STRONG_PASSWORD_MESSAGE,
@@ -29,6 +29,7 @@ export class AuthService {
     private readonly rolRepo: Repository<Rol>,
     private readonly jwtService: JwtService,
     private readonly logAccesoService: LogAccesoService,
+    private readonly captchaService: CaptchaService,
   ) {}
 
   /**
@@ -120,40 +121,16 @@ export class AuthService {
     return usuario;
   }
 
-  /** Verifica el token del widget Turnstile desde el servidor; falla cerrado si Cloudflare no valida. */
-  private async verifyTurnstileToken(token: string): Promise<void> {
-    const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-    if (!secret) {
-      throw new ServiceUnavailableException('Cloudflare Turnstile no está configurado en el servidor.');
-    }
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    try {
-      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ secret, response: token }),
-        signal: controller.signal,
-      });
-      const result = await response.json() as { success?: boolean; action?: string; hostname?: string };
-      const expectedHostname = process.env.TURNSTILE_EXPECTED_HOSTNAME?.trim();
-      if (!response.ok || !result.success || (result.action && result.action !== 'login') || (expectedHostname && result.hostname !== expectedHostname)) {
-        throw new BadRequestException('No se pudo validar Turnstile. Completa nuevamente la verificación.');
-      }
-    } catch (error) {
-      if (error instanceof BadRequestException || error instanceof ServiceUnavailableException) throw error;
-      throw new ServiceUnavailableException('No se pudo contactar Cloudflare para validar Turnstile. Intenta nuevamente.');
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
   /**
    * Inicia sesión y genera token JWT oficial
    */
   async login(dto: LoginDto, accessDetails: { ip?: string; navegador?: string } = {}) {
-    await this.verifyTurnstileToken(dto.turnstile_token);
+    if (!this.captchaService.validate(dto.captcha_id, dto.captcha_respuesta)) {
+      throw new BadRequestException(
+        'El código de verificación es incorrecto o venció. Intenta nuevamente.',
+      );
+    }
+
     const usuario = await this.validateUser(dto.correo, dto.password, accessDetails);
 
     const payload = {
